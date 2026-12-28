@@ -3,7 +3,7 @@
 ===================================================================== */
 YON.icerik = {
   ciz() {
-    return yKafa('', 'İçerik <em>onay akışı</em>', 'Kartları sürükleyerek aşama değiştirin. Başkanlık onayından yayına geçiş kontrol listesiyle yapılır.',
+    return yKafa('', 'İçerik <em>onay akışı</em>', 'Videolar, fotoğraflar ve metinler burada izlenir; ilçe sayfasının durumu ayrıdır. Kartı sürükleyin ya da okla ilerletin.',
       `<button class="btn sm ghost" id="icFiltreP">Yalnızca pilotlar</button><button class="btn sm gold" id="icYeni">${ik('arti', 15)} Yeni içerik</button>`) +
       `<div class="kanban" id="kanban"></div>`;
   },
@@ -20,8 +20,7 @@ function kanbanCiz(sp = kbSadecePilot) {
   $('#kanban').innerHTML = ASAMA.map((a, i) => `<div class="kol" data-a="${i}"><div class="kb"><span style="background:none;padding:0;font-size:12.5px;color:${ASAMA_RENK[i]}">● </span>${a}<span>${l.filter(c => c.asama === i).length}</span></div>
     ${l.filter(c => c.asama === i).map(c => { const y = yeg(c.yeg); return `<div class="kk" draggable="true" data-c="${c.id}" id="kk-${c.id}">
       <b>${y?.pilot ? D[y.id].emoji + ' ' : ''}${esc(y?.ad || '—')}</b><div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(c.baslik)}</div>
-      <div class="m"><span class="tur">${esc(c.tur)}</span><span>${esc(y?.il || '')}</span></div>
-      ${i < 6 ? `<div class="bt">${i === 5 ? `<button class="ok" data-onay="${c.id}">Onayla ✓</button>` : `<button data-ilerlet="${c.id}">İlerlet →</button>`}</div>` : ''}
+      <div class="m"><span>${esc(y?.il || '')}</span>${i === 5 ? `<button class="ok" data-onay="${c.id}">Onayla</button>` : i < 5 ? `<button data-ilerlet="${c.id}" title="Sonraki aşamaya ilerlet" aria-label="Sonraki aşamaya ilerlet">→</button>` : ''}</div>
     </div>`; }).join('')}</div>`).join('');
   $$('#kanban .kk').forEach(k => {
     k.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', k.dataset.c); k.classList.add('surukle'); });

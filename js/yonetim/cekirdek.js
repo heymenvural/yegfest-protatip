@@ -12,12 +12,13 @@ SAYFA.yonetim = {
       ${YON_MENU.map(([k, l, i]) => `<a data-m="${k}" class="${k === yonModul ? 'on' : ''}">${ik(i, 18)}${l}${k === 'icerik' && bekleyen ? `<span class="roz">${bekleyen}</span>` : ''}</a>`).join('')}
       <div class="alt">Panel verileri temsilîdir. Yaptığınız değişiklikler bu tarayıcıda saklanır. <a style="padding:0;display:inline;color:#E3B341" id="ymSifir">Sıfırla</a></div>`;
     $$('#ymYan a[data-m]').forEach(a => a.onclick = () => git('yonetim/' + a.dataset.m));
+    const ac = $('#ymYan a.on'); if (ac) $('#ymYan').scrollLeft = ac.offsetLeft - 60; // telefonda seçili sekme görünsün
     $('#ymSifir').onclick = () => { if (!confirm('Panelde yaptığınız tüm değişiklikler silinsin mi?')) return; localStorage.removeItem(ANAHTAR); location.reload(); };
     $('#ymIc').innerHTML = YON[yonModul].ciz();
     YON[yonModul].sonra?.();
   }
 };
-function yKafa(etk, baslik, alt, sag = '') { return `<div class="ym-kafa"><div><span class="simnote">⚠️ Simülasyon verisi · gerçek değildir</span><h2>${baslik}</h2>${alt ? `<p>${alt}</p>` : ''}</div><div class="yatay">${sag}</div></div>`; }
+function yKafa(etk, baslik, alt, sag = '') { return `<div class="ym-kafa"><div><span class="simnote">Simülasyon verisi · gerçek değildir</span><h2>${baslik}</h2>${alt ? `<p>${alt}</p>` : ''}</div><div class="yatay">${sag}</div></div>`; }
 
 /* olay günlüğü */
 function yonetimOlay(tip, metin) {
@@ -53,6 +54,5 @@ const ilBolge = il => (TRV.iller.find(x => x[0].toLocaleLowerCase('tr') === Stri
 const ilKonum = il => { const x = TRV.iller.find(x => x[0].toLocaleLowerCase('tr') === String(il).toLocaleLowerCase('tr')); return x ? [x[1], x[2]] : null; };
 
 /* küçük grafik yardımcıları */
-function kivilcim(v, renk = '#C9A227') { const m = Math.max(...v), n = v.length; return `<svg class="sp" viewBox="0 0 120 44" preserveAspectRatio="none"><path d="M0 44 ${v.map((x, i) => `L${i * 120 / (n - 1)} ${42 - x / m * 34}`).join(' ')} L120 44Z" fill="${renk}22"/><path d="${v.map((x, i) => `${i ? 'L' : 'M'}${i * 120 / (n - 1)} ${42 - x / m * 34}`).join(' ')}" fill="none" stroke="${renk}" stroke-width="2"/></svg>`; }
 function yegSecenek(secili = '', filtre = () => true) { return yegler().filter(filtre).map(y => `<option value="${y.id}" ${y.id === secili ? 'selected' : ''}>${esc(y.ad)} · ${esc(y.il)}</option>`).join(''); }
 function haritalariGuncelle() { TR3?.yegleriGuncelle(yegler()); FUAR?.yerlesimGuncelle(); }

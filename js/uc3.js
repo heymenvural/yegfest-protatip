@@ -24,7 +24,7 @@ function fuarKur(kap, ayar = {}) {
     if (!kap?.isConnected) return r(null);
     if (!Y.destek) { yok3d(kap, 'Pilot ilçelere Genel harita üzerinden ulaşabilirsiniz.'); return r(null); }
     try {
-      if (!FUAR) FUAR = new Y.Fuar(kap, { plan: PLAN, ilce: D, qr: QR, slotYeg: stantYeg, bolgeRenk: BOLGE_RENK, insan: matchMedia('(max-width:900px)').matches ? 80 : 160, ...ayar });
+      if (!FUAR) FUAR = new Y.Fuar(kap, { plan: PLAN, ilce: D, qr: QR, slotYeg: stantYeg, bolgeRenk: BOLGE_RENK, insan: matchMedia('(max-width:900px)').matches ? 36 : 64, ...ayar });
       else { FUAR.tasi(kap); Object.assign(FUAR.o, ayar); FUAR.yerlesimGuncelle(); }
     } catch (e) { console.warn(e); yok3d(kap); return r(null); }
     r(FUAR);

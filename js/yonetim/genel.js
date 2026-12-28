@@ -8,10 +8,10 @@ YON.genel = {
     const dolu = Object.values(S.stant).filter(Boolean).length + PLAN.pilot.length, top = PLAN.slotlar.length + PLAN.pilot.length;
     return yKafa('', 'Yönetim paneli · <em>YEGFEST 2027</em>', 'İçerik üretimi, stant yerleşimi ve festival ziyaretlerinin özeti.', `<button class="btn sm ghost" onclick="git('harita')">${ik('harita', 15)} Genel harita</button><button class="btn sm" onclick="git('salon')">${ik('salon', 15)} 3D salon</button>`) + `
     <div class="ig ig4">
-      <div class="kart kpi">${kivilcim([0, 0, 1, 1, 2, 2, 3, 3, yay])}<small>Yayındaki ilçe sayfası</small><b><span data-to="${yay}">0</span> / ${y.length}</b><span>Pilot aşaması</span></div>
-      <div class="kart kpi">${kivilcim([4, 7, 9, 12, 16, 18, 22, 26, akis], '#2E78C7')}<small>Üretim hattında</small><b data-to="${akis}">0</b><span>${onay} içerik başkanlık onayında</span></div>
-      <div class="kart kpi">${kivilcim([2, 5, 9, 14, 12, 18, 22, 19, 25], '#5E8C4A')}<small>QR okutma · festival</small><b id="kpiQR" data-to="18420">0</b><span>Simülasyon · canlı artış</span></div>
-      <div class="kart kpi live"><small>Bu oturumda sizin</small><b id="myScans">${myScans}</b><span>okuttuğunuz QR · gerçek · ${stamps.size}/3 damga</span></div>
+      <div class="kart kpi"><small>Yayındaki ilçe sayfası</small><b><span data-to="${yay}">0</span> / ${y.length}</b><span>Pilot aşaması</span></div>
+      <div class="kart kpi"><small>Üretim hattında</small><b data-to="${akis}">0</b><span>${onay} içerik başkanlık onayında</span></div>
+      <div class="kart kpi"><small>QR okutma · festival</small><b id="kpiQR" data-to="18420">0</b><span>Simülasyon · canlı artış</span></div>
+      <div class="kart kpi"><small>Bu oturumda sizin</small><b id="myScans">${myScans}</b><span>okuttuğunuz QR · gerçek · ${stamps.size}/3 damga</span></div>
     </div>
     <div class="ig ig-a bolum">
       <div class="kart pad"><div class="yatay" style="justify-content:space-between"><div><h3>Festival QR okutmaları</h3><div class="alt-b">Saatlik · 3 gün · simülasyon</div></div><div class="seg" id="gGun"><button data-g="0" class="on">1. gün</button><button data-g="1">2. gün</button><button data-g="2">3. gün</button></div></div>
@@ -24,7 +24,7 @@ YON.genel = {
         <div class="yatay" style="gap:12px;margin-top:10px;font-size:11.5px;color:var(--muted)">${ASAMA.map((a, i) => `<span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${ASAMA_RENK[i]};margin-right:5px"></i>${a}</span>`).join('')}</div></div>
       <div class="kart pad"><div class="yatay" style="justify-content:space-between"><div><h3>YEG haritası</h3><div class="alt-b">Renk: içerik aşaması · tıklayın</div></div><button class="btn sm ghost" onclick="git('harita')">3D aç</button></div>
         <div id="miniTR" style="margin-top:8px;cursor:pointer">${miniTurkiye()}</div>
-        <div class="yatay" style="justify-content:space-between;margin-top:8px;font-size:13px"><span>Stant doluluğu</span><b>${dolu} / ${top}</b></div><div class="yigin" style="margin-top:6px"><i style="width:0;background:linear-gradient(90deg,#C9A227,#2E78C7)" data-w="${dolu / top * 100}"></i></div></div>
+        <div class="yatay" style="justify-content:space-between;margin-top:8px;font-size:13px"><span>Stant doluluğu</span><b>${dolu} / ${top}</b></div><div class="yigin" style="margin-top:6px"><i style="width:0;background:#346FA8" data-w="${dolu / top * 100}"></i></div></div>
     </div>`;
   },
   sonra() {
@@ -39,7 +39,7 @@ YON.genel = {
       if (!$('#kpiQR')) { clearInterval(ymCanli); return; }
       qrN += 1 + Math.floor(Math.random() * 6); $('#kpiQR').textContent = sayi(qrN);
       if (Math.random() < .35) { const y = yegler()[Math.floor(Math.random() * yegler().length)], m = [['qr', `<b>${esc(y.ad)}</b> standında QR okutuldu`], ['icerik', `<b>${esc(y.ad)}</b> için yeni kurgu yüklendi`], ['yeg', `<b>${esc(y.ad)}</b> üretici portresi eklendi`]][Math.floor(Math.random() * 3)]; yonetimOlay(m[0], m[1]); }
-    }, 2600);
+    }, 7000);
   }
 };
 function grafikCiz(g) {
@@ -60,7 +60,7 @@ function grafikCiz(g) {
 function miniTurkiye() {
   const P = ([lon, lat]) => [(lon - 25.6) * 0.777 * 30, (42.3 - lat) * 30];
   let s = `<svg viewBox="0 0 450 200" style="width:100%;height:auto;display:block;background:#F6F2E8;border-radius:14px">`;
-  for (let i = 0; i < TRV.nokta.length; i += 6) { const [x, y] = P([TRV.nokta[i], TRV.nokta[i + 1]]); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.4" fill="#D9CFB5"/>`; }
+  s += `<path d="${TRV.sinir.map(p => 'M' + p.map(n => P(n).map(v => v.toFixed(1)).join(' ')).join('L') + 'Z').join('')}" fill="#E6DFCE" stroke="#fff"/>`;
   yegler().forEach(y => { const [x, z] = P([y.lon, y.lat]); s += `<circle data-id="${y.id}" cx="${x.toFixed(1)}" cy="${z.toFixed(1)}" r="${y.pilot ? 5 : 3}" fill="${ASAMA_RENK[y.asama]}" stroke="#fff" stroke-width="${y.pilot ? 1.5 : .8}"><title>${esc(y.ad)} · ${ASAMA[y.asama]}</title></circle>`; });
   const [ax, ay] = P(ANKARA); s += `<rect x="${ax - 4}" y="${ay - 4}" width="8" height="8" transform="rotate(45 ${ax} ${ay})" fill="#E3B341" stroke="#14263F" stroke-width="1.2"/>`;
   return s + '</svg>';

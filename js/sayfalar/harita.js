@@ -11,17 +11,16 @@ SAYFA.harita = {
         <div class="ust">
           <div class="etk">Genel harita</div>
           <h2>Türkiye'deki <em>${y.length} YEG</em></h2>
-          <div class="ozet"><div><b>${yayinda().length}</b><span>yayında</span></div><div><b>${y.filter(x => x.asama >= 1 && x.asama < 6).length}</b><span>hazırlıkta</span></div><div><b>${y.filter(x => x.asama === 0).length}</b><span>planlandı</span></div></div>
           <div class="ara">${ik('ara', 17)}<input id="hrAra" placeholder="YEG, il veya ilçe ara…" value="${esc(HF.q)}"></div>
           <div class="chips" id="hrBolge"><button class="chip ${!HF.bolge ? 'on' : ''}" data-b="">Tümü</button>${BOLGE.map(b => `<button class="chip ${HF.bolge === b ? 'on' : ''}" data-b="${b}"><i style="background:${BOLGE_RENK[b]}"></i>${b.replace(' Anadolu', ' A.')}</button>`).join('')}</div>
-          <div class="seg" id="hrDurum" style="margin-top:10px">${[['', 'Tümü'], ['yayinda', 'Yayında'], ['hazirlik', 'Hazırlıkta'], ['planli', 'Planlandı']].map(([k, l]) => `<button data-d="${k}" class="${HF.durum === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+          <div class="seg" id="hrDurum" style="margin-top:12px">${[['', 'Tümü'], ['yayinda', 'Yayında'], ['hazirlik', 'Hazırlıkta'], ['planli', 'Planlandı']].map(([k, l]) => `<button data-d="${k}" class="${HF.durum === k ? 'on' : ''}">${l}<small>${k ? y.filter(x => durumGrup(x) === k).length : y.length}</small></button>`).join('')}</div>
         </div>
         <div class="hr-liste" id="hrListe"></div>
       </aside>
       <div class="hr-harita" id="hrHarita">
         <div class="hr-ust">
           <div class="seg cam" id="hrRenk" style="padding:3px"><button data-r="bolge" class="${HF.renk === 'bolge' ? 'on' : ''}">Bölgeye göre</button><button data-r="asama" class="${HF.renk === 'asama' ? 'on' : ''}">İçerik aşaması</button></div>
-          <div class="yatay"><button class="btn sm ${HF.akis ? 'gold' : 'ghost'}" id="hrAkis">${ik('parilti', 15)} YEGFEST'e akış</button><button class="btn sm ghost" id="hrAnkara">Ankara</button><button class="btn sm ghost" id="hrGenel">${ik('hedef', 15)} Genel</button></div>
+          <div class="yatay"><button class="btn sm ${HF.akis ? 'gold' : 'ghost'}" id="hrAkis">${ik('parilti', 15)} YEGFEST'e akış</button><button class="btn sm ghost" id="hrGenel">${ik('hedef', 15)} Genel</button></div>
         </div>
         <div class="hr-lej cam" id="hrLej"></div>
         <div class="hr-det" id="hrDet"></div>
@@ -31,7 +30,6 @@ SAYFA.harita = {
     $$('#hrDurum button').forEach(b => b.onclick = () => { HF.durum = b.dataset.d; $$('#hrDurum button').forEach(x => x.classList.toggle('on', x === b)); hrListe(); hrFiltre(); });
     $$('#hrRenk button').forEach(b => b.onclick = () => { HF.renk = b.dataset.r; $$('#hrRenk button').forEach(x => x.classList.toggle('on', x === b)); TR3?.renkModu(HF.renk); hrLejant(); });
     $('#hrAkis').onclick = e => { HF.akis = !HF.akis; e.currentTarget.className = 'btn sm ' + (HF.akis ? 'gold' : 'ghost'); TR3?.akis(HF.akis); if (HF.akis) TR3?.genel(); };
-    $('#hrAnkara').onclick = () => TR3?.ankaraOdak();
     $('#hrGenel').onclick = () => { HF.secili = null; $('#hrDet').classList.remove('on'); TR3 && (TR3.secili = null); TR3?.genel(); hrListe(); };
     hrListe(); hrLejant();
     haritaKur($('#hrHarita'), { onSec: i => hrSec(i) }).then(t => {
@@ -47,15 +45,16 @@ function hrUygun(y) {
 function hrFiltre() { const tum = !HF.q && !HF.bolge && !HF.durum; TR3?.filtre(tum ? null : hrUygun); }
 function hrListe() {
   const l = yegler().filter(hrUygun).sort((a, b) => (b.pilot - a.pilot) || (b.asama - a.asama) || a.ad.localeCompare(b.ad, 'tr'));
-  $('#hrListe').innerHTML = l.length ? l.map(y => `<div class="hl ${HF.secili === y.id ? 'on' : ''}" data-id="${y.id}"><div class="r" style="background:${y.pilot ? `linear-gradient(150deg,${D[y.id].c},${D[y.id].c2})` : BOLGE_RENK[y.bolge]}">${y.pilot ? D[y.id].emoji : BOLGE_KISA[y.bolge]}</div>
-    <div style="min-width:0;flex:1"><b>${esc(y.ad)} ${y.temsili ? '<span class="temsili">temsilî</span>' : ''}</b><span>${esc(y.il)} · ${esc(y.bolge)}</span></div>
-    <span class="pill" style="color:${ASAMA_RENK[y.asama]};background:${ASAMA_RENK[y.asama]}1A">${ASAMA[y.asama]}</span></div>`).join('') : '<div class="bos-not">Sonuç yok</div>';
+  const tem = l.filter(y => y.temsili).length;
+  $('#hrListe').innerHTML = l.length ? (tem ? `<div class="hl-not">${tem} kayıt temsilîdir (YEG 004 gibi numaralı olanlar)</div>` : '') + l.map(y => `<div class="hl ${HF.secili === y.id ? 'on' : ''}" data-id="${y.id}"><div class="r" style="background:${y.pilot ? `linear-gradient(150deg,${D[y.id].c},${D[y.id].c2})` : BOLGE_RENK[y.bolge]}">${y.pilot ? D[y.id].emoji : BOLGE_KISA[y.bolge]}</div>
+    <div style="min-width:0;flex:1"><b>${esc(y.ad)}</b><span>${esc(y.il)}</span></div>
+    <span class="hl-d"><i style="background:${ASAMA_RENK[y.asama]}"></i>${ASAMA[y.asama]}</span></div>`).join('') : '<div class="bos-not">Sonuç yok</div>';
   $$('#hrListe .hl').forEach(e => e.onclick = () => hrSec(e.dataset.id));
 }
+/* Bölge renkleri soldaki filtrede zaten yazılı; açıklama yalnızca aşama görünümünde çıkar */
 function hrLejant() {
-  $('#hrLej').innerHTML = HF.renk === 'bolge'
-    ? BOLGE.map(b => `<span><i style="background:${BOLGE_RENK[b]}"></i>${b}</span>`).join('') + `<span><i style="background:#E3B341;box-shadow:0 0 0 2px #fff3"></i>Pilot (yayında)</span>`
-    : ASAMA.map((a, i) => `<span><i style="background:${ASAMA_RENK[i]}"></i>${a}</span>`).join('');
+  $('#hrLej').style.display = HF.renk === 'bolge' ? 'none' : '';
+  $('#hrLej').innerHTML = HF.renk === 'bolge' ? '' : ASAMA.map((a, i) => `<span><i style="background:${ASAMA_RENK[i]}"></i>${a}</span>`).join('');
 }
 function hrSec(id) {
   const y = yeg(id); if (!y) return; HF.secili = id;

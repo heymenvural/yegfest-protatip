@@ -24,7 +24,7 @@ YON.qr = {
     const r = tohum(9), saat = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
     $('#qrIsi').innerHTML = `<div class="isi"><span></span>${saat.map(s => `<span style="text-align:center">${s}</span>`).join('')}${[0, 1, 2].map(g => `<span>${g + 1}. gün</span>${saat.map((s, i) => { const v = Math.sin((i + 1) / 12 * Math.PI) * (0.6 + g * .15) + r() * .35; return `<i title="${s}:00 · ${Math.round(v * 900)} okutma" style="background:rgba(201,162,39,${Math.min(1, v).toFixed(2)})"></i>`; }).join('')}`).join('')}</div>`;
     const en = [['Safranbolu', 4820, 'safranbolu'], ['Buharkent', 4310, 'buharkent'], ['Finike', 3970, 'finike'], ...yegler().filter(y => !y.pilot).slice(0, 3).map((y, i) => [y.ad, 1900 - i * 260, null])];
-    $('#qrEn').innerHTML = en.map(([a, n, k]) => `<div class="bolge-sat" style="grid-template-columns:120px 1fr 64px"><b>${k ? D[k].emoji + ' ' : ''}${esc(a)}</b><div class="yigin"><i style="width:0;background:linear-gradient(90deg,#C9A227,#2E78C7)" data-w="${n / 5000 * 100}"></i></div><span style="text-align:right;font-weight:800;color:var(--blue)">${sayi(n)}</span></div>`).join('');
+    $('#qrEn').innerHTML = en.map(([a, n, k]) => `<div class="bolge-sat" style="grid-template-columns:120px 1fr 64px"><b>${k ? D[k].emoji + ' ' : ''}${esc(a)}</b><div class="yigin"><i style="width:0;background:#346FA8" data-w="${n / 5000 * 100}"></i></div><span style="text-align:right;font-weight:800;color:var(--blue)">${sayi(n)}</span></div>`).join('');
     setTimeout(() => $$('#qrEn [data-w]').forEach(i => i.style.width = i.dataset.w + '%'), 80);
   }
 };

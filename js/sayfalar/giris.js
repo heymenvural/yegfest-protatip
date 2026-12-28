@@ -16,7 +16,7 @@ SAYFA.giris = {
     $$('#gKart [data-v]').forEach(b => b.onclick = () => git(b.dataset.v));
     haritaKur($('#girisHarita'), { onSec: id => git('harita/' + id) }).then(t => {
       if (!t) return; t.o.etiket = innerWidth >= 900; t.filtre(null); t.renkModu('bolge'); t.secili = null; t.akis(true);
-      const dar = innerWidth < 900; dar ? t.bakis(0, 16, 15, 0, 0, 1.6) : t.bakis(-4.6, 12, 12.8, -4.6, 0, .9);
+      const dar = innerWidth < 900; dar ? t.bakis(0, 24, 12, 0, 0, 2) : t.bakis(-7.4, 26, 12.4, -7.4, 0, 2.7);
     });
   }
 };

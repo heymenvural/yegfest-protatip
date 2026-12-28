@@ -16,7 +16,8 @@ const ANKARA = [32.85, 39.93];
 
 /* İçerik üretim aşamaları (ilçe sayfası + video) */
 const ASAMA = ['Planlandı', 'Çekim', 'Kurgu', 'Yerel teyit', 'Koordinasyon', 'Başkanlık onayı', 'Yayında'];
-const ASAMA_RENK = ['#9AA6B5', '#6E8FB8', '#2E78C7', '#7B4FA0', '#C9A227', '#E07B1F', '#5E8C4A'];
+/* Sıralı renk: üretim ilerledikçe mavi koyulaşır, onay bekleyen sarı, yayında yeşil */
+const ASAMA_RENK = ['#A3AFBC', '#8FB0D1', '#5E92C4', '#346FA8', '#1F4A78', '#DB9E1F', '#4E9458'];
 
 const PILOT_KONUM = { buharkent: [28.75, 37.97, 'Aydın', 'Ege'], safranbolu: [32.69, 41.25, 'Karabük', 'Karadeniz'], finike: [30.15, 36.30, 'Antalya', 'Akdeniz'] };
 
@@ -59,13 +60,14 @@ function salonPlani() {
     const n = Math.max(kota[b], 1), satir = Math.ceil(n / kolon);
     let z = z0; const satirZ = [];
     for (let r = 0; r < satir; r++) { satirZ.push(z); z += STANT.d + (r % 2 === 1 ? 2.6 : 0); }
-    const derin = z - z0;
-    alanlar.push({ bolge: b, x: x0 - 1.2, z: z0 - 1.6, w: alanW + 0.9, d: derin + 1.6, renk: BOLGE_RENK[b] });
+    alanlar.push({ bolge: b, x: x0 - 1.2, z: z0 - 1.6, w: alanW + 0.9, d: 0, renk: BOLGE_RENK[b] });
     for (let i = 0; i < Math.max(n, 1); i++) {
       const r = Math.floor(i / kolon), c = i % kolon;
       slotlar.push({ id: BOLGE_KISA[b] + '-' + String(i + 1).padStart(2, '0'), bolge: b, x: x0 + c * STANT.ax + STANT.w / 2, z: satirZ[r] + STANT.d / 2, yon: r % 2 === 0 ? -1 : 1 });
     }
   });
+  // aynı sıradaki alanlar eşit derinlikte: plan hizalı görünür
+  alanlar.forEach(a => { a.d = Math.max(...slotlar.filter(s => alanlar.find(x => x.bolge === s.bolge).z === a.z).map(s => s.z + STANT.d / 2)) - a.z + .5; });
   const pilot = ORDER.map((k, i) => ({ id: 'P-' + (i + 1), k, x: 3.6 + i * 5.6, z: 7, yon: 1 }));
   return { alanlar, slotlar, pilot, sahne: { x: 9.2, z: 23.5, w: 15, d: 4 }, meydan: { x: 0, z: 0.4, w: 18.4, d: 26 }, sinir: { x0: -51, x1: 45, z0: -33, z1: 29 } };
 }
@@ -115,12 +117,28 @@ function varsayilanIcerik() {
 if (!S.icerik) S.icerik = varsayilanIcerik();
 
 /* ---------- Yayın takvimi ---------- */
-if (!S.takvim) {
-  S.takvim = {};
-  const g = new Date(); g.setDate(1);
-  const ay = g.getFullYear() + '-' + String(g.getMonth() + 1).padStart(2, '0');
-  [[3, 'Buharkent · Bir İlçe, Bir Hikâye', 'buharkent'], [5, 'Safranbolu · Yöresel Sofra: Zerde', 'safranbolu'], [10, 'Finike · Ürünün Yolculuğu', 'finike'], [12, 'YEG 017 · İlçe sayfası', null], [17, 'YEG 042 · Üretici portresi', null], [19, 'YEG 008 · Bir İlçe, Bir Hikâye', null], [24, 'YEG 093 · Yöresel Sofra', null], [26, 'Ayın belgeseli', null]]
-    .forEach(([d, t, k]) => { (S.takvim[ay + '-' + String(d).padStart(2, '0')] ??= []).push({ t, k }); });
+/* Haftalık ritim (sunumdaki yayın planıyla aynı): Pzt Ege+Karadeniz, Sal tarif, Çar İç Anadolu+Akdeniz,
+   Per üretici portresi, Cum Doğu+Güneydoğu, Cmt duyuru, Paz Marmara = haftada 7 ilçe videosu */
+const RITIM = { 1: ['Ege', 'Karadeniz'], 2: 'Yöresel Sofra', 3: ['İç Anadolu', 'Akdeniz'], 4: 'Üretici portresi', 5: ['Doğu Anadolu', 'Güneydoğu Anadolu'], 6: 'Duyuru', 0: ['Marmara'] };
+function ornekTakvim(yil, ay) {
+  const t = {}, sira = {}, al = b => { const l = S.yegler.filter(y => !b || y.bolge === b), i = sira[b] = (sira[b] ?? -1) + 1; return l[i % l.length]; };
+  const son = new Date(yil, ay + 1, 0).getDate();
+  for (let g = 1; g <= son; g++) {
+    const r = RITIM[new Date(yil, ay, g).getDay()], k = `${yil}-${String(ay + 1).padStart(2, '0')}-${String(g).padStart(2, '0')}`;
+    const ekle = (y, tur) => (t[k] ??= []).push({ t: (y ? y.ad + ' · ' : '') + tur, k: y?.pilot ? y.id : null });
+    if (Array.isArray(r)) r.forEach(b => { if (S.yegler.some(y => y.bolge === b)) ekle(al(b), 'Bir İlçe, Bir Hikâye'); });
+    else if (r === 'Duyuru') ekle(null, 'Haftanın duyurusu');
+    else if (g > son - 7 && r === 'Üretici portresi') ekle(null, 'Ayın belgeseli');
+    else ekle(al(''), r);
+  }
+  return t;
+}
+if (S.takvimSurum !== 2) {
+  // eski örnek kayıtlar yeni ritimle değişir; kullanıcının elle eklediği yayınlar korunur
+  const eski = ['Buharkent · Bir İlçe, Bir Hikâye', 'Safranbolu · Yöresel Sofra: Zerde', 'Finike · Ürünün Yolculuğu', 'YEG 017 · İlçe sayfası', 'YEG 042 · Üretici portresi', 'YEG 008 · Bir İlçe, Bir Hikâye', 'YEG 093 · Yöresel Sofra', 'Ayın belgeseli'];
+  const g = new Date(), yeni = ornekTakvim(g.getFullYear(), g.getMonth());
+  Object.entries(S.takvim || {}).forEach(([k, l]) => { const kal = l.filter(e => !eski.includes(e.t)); if (kal.length) yeni[k] = [...(yeni[k] || []), ...kal]; });
+  S.takvim = yeni; S.takvimSurum = 2;
 }
 kaydet();
 

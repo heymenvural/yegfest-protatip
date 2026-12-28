@@ -5,7 +5,7 @@ const YT = { q: '', bolge: '', asama: '', sira: 'ad', yon: 1, sayfa: 0 };
 YON.yegler = {
   ciz() {
     const y = yegler();
-    return yKafa('', "YEG'ler", `${y.length} kayıt · ${y.filter(x => x.temsili).length} temsilî. Gerçek listeyi CSV ile yükleyebilir ya da tek tek ekleyebilirsiniz.`,
+    return yKafa('', "YEG'ler", `${y.length} kayıt · ${y.filter(x => x.temsili).length} temsilî (numaralı olanlar). Gerçek listeyi CSV ile yükleyebilir ya da tek tek ekleyebilirsiniz.`,
       `<button class="btn sm ghost" id="ytSablon">${ik('indir', 15)} CSV şablonu</button><button class="btn sm ghost" id="ytDisa">${ik('indir', 15)} Dışa aktar</button><button class="btn sm" id="ytIce">${ik('yukle', 15)} CSV içe aktar</button><button class="btn sm gold" id="ytYeni">${ik('arti', 15)} Yeni YEG</button>`) + `
     <div class="kart pad">
       <div class="tablo-ust">
@@ -37,9 +37,9 @@ function ytListe() {
 function ytCiz() {
   const l = ytListe(), N = 20, top = Math.ceil(l.length / N) || 1; YT.sayfa = Math.min(YT.sayfa, top - 1);
   $('#ytGovde').innerHTML = l.slice(YT.sayfa * N, YT.sayfa * N + N).map(y => `<tr class="sat" data-id="${y.id}">
-    <td><b style="color:var(--navy)">${y.pilot ? D[y.id].emoji + ' ' : ''}${esc(y.ad)}</b> ${y.temsili ? '<span class="temsili">temsilî</span>' : ''}${y.pilot ? '<span class="temsili" style="background:#FBF3D9;color:#8A6D10">pilot</span>' : ''}</td>
+    <td><b style="color:var(--navy)">${y.pilot ? D[y.id].emoji + ' ' : ''}${esc(y.ad)}</b> ${y.pilot ? '<span class="temsili" style="background:#FBF3D9;color:#8A6D10">pilot</span>' : ''}</td>
     <td>${esc(y.il)}</td><td>${esc(y.ilce || '—')}</td><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${BOLGE_RENK[y.bolge]};margin-right:6px"></span>${esc(y.bolge)}</td>
-    <td><span class="pill" style="color:${ASAMA_RENK[y.asama]};background:${ASAMA_RENK[y.asama]}1A">${ASAMA[y.asama]}</span></td><td>${yegStant(y.id) || '<span style="color:var(--dim)">—</span>'}</td></tr>`).join('') || `<tr><td colspan="6" class="bos-not">Sonuç yok</td></tr>`;
+    <td><span class="hl-d"><i style="background:${ASAMA_RENK[y.asama]}"></i>${ASAMA[y.asama]}</span></td><td>${yegStant(y.id) || '<span style="color:var(--dim)">—</span>'}</td></tr>`).join('') || `<tr><td colspan="6" class="bos-not">Sonuç yok</td></tr>`;
   $$('#ytGovde tr.sat').forEach(t => t.onclick = () => yegCekmece(t.dataset.id));
   $('#ytSayfa').innerHTML = `<span>${l.length} kayıttan ${l.length ? YT.sayfa * N + 1 : 0}–${Math.min(l.length, YT.sayfa * N + N)}</span><div class="yatay"><button class="btn sm ghost" ${YT.sayfa ? '' : 'disabled style="opacity:.4"'} id="ytOnce">←</button><span>${YT.sayfa + 1} / ${top}</span><button class="btn sm ghost" ${YT.sayfa < top - 1 ? '' : 'disabled style="opacity:.4"'} id="ytSonra">→</button></div>`;
   $('#ytOnce').onclick = () => { YT.sayfa--; ytCiz(); }; $('#ytSonra').onclick = () => { YT.sayfa++; ytCiz(); };

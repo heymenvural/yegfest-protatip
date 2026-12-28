@@ -3,11 +3,13 @@
 ===================================================================== */
 let tkAy = (() => { const d = new Date(); return [d.getFullYear(), d.getMonth()]; })();
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const TK_TUR = [['t-ilce', 'İlçe videosu'], ['t-sofra', 'Yöresel Sofra'], ['t-portre', 'Üretici portresi'], ['t-diger', 'Belgesel, duyuru ve diğer']];
+const tkSinif = t => /Bir İlçe/.test(t) ? 't-ilce' : /Sofra/.test(t) ? 't-sofra' : /portre/.test(t) ? 't-portre' : 't-diger';
 YON.takvim = {
   ciz() {
-    return yKafa('', 'Yayın <em>takvimi</em>', 'Her hafta yeni ilçe içerikleri: Salı “Bir İlçe, Bir Hikâye”, Çarşamba “Yöresel Sofra”, ay sonu belgesel. Bir güne tıklayarak yayın ekleyin.',
+    return yKafa('', 'Yayın <em>takvimi</em>', 'Haftada 7 ilçe videosu; Salı tarif, Perşembe üretici portresi, ayda bir belgesel. Yayın eklemek için bir güne tıklayın.',
       `<button class="btn sm ghost" id="tkOnce">←</button><b id="tkBas" style="min-width:140px;text-align:center;color:var(--navy)"></b><button class="btn sm ghost" id="tkSonra">→</button><button class="btn sm" id="tkBugun">Bugün</button>`) +
-      `<div class="kart pad"><div class="takvim" id="tk"></div></div>`;
+      `<div class="kart pad"><div class="tk-lej">${TK_TUR.map(([c, l]) => `<span class="${c}">${l}</span>`).join('')}</div><div class="takvim" id="tk"></div></div>`;
   },
   sonra() {
     tkCiz();
@@ -24,7 +26,7 @@ function tkCiz() {
   for (let i = 0; i < ilk; i++) h += '<div class="tg dis"></div>';
   for (let d = 1; d <= gun; d++) {
     const k = gunAnahtar(y, m, d), l = S.takvim[k] || [], b = bug.getFullYear() === y && bug.getMonth() === m && bug.getDate() === d;
-    h += `<div class="tg ${b ? 'bugun' : ''}" data-k="${k}"><span class="n" style="background:none;padding:0;color:var(--navy);font-size:12px;font-weight:800">${d}</span>${l.map((e, i) => `<span class="${e.k ? 'p' : ''}" title="${esc(e.t)}">${esc(e.t)}</span>`).join('')}</div>`;
+    h += `<div class="tg ${b ? 'bugun' : ''}" data-k="${k}"><span class="n" style="background:none;padding:0;color:var(--navy);font-size:12px;font-weight:800">${d}</span>${l.map((e, i) => `<span class="${tkSinif(e.t)}" title="${esc(e.t)}">${esc(e.t.split(' · ')[0])}</span>`).join('')}</div>`;
   }
   $('#tk').innerHTML = h;
   $$('#tk .tg[data-k]').forEach(t => t.onclick = () => tkGun(t.dataset.k));
