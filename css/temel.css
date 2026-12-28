@@ -128,7 +128,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:95;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .directbar{display:none}
-body.direct .persp,body.direct .hud{display:none}
+body.direct .persp{display:none}
+.yakinda{--c:#2E5A8C;--c2:#14263F}.yakinda a.prd{text-decoration:none;color:inherit}
 body.direct .directbar{display:inline-flex;margin-left:auto}
 
 @media(max-width:900px){.phone{transform:scale(.92)}.pclose{right:8px;top:-54px}.pfull{right:62px;top:-54px}.ip.full .ih h1{font-size:42px}.ip.full .isec{padding:28px 20px 6px}}

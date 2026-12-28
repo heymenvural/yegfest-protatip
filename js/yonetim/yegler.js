@@ -67,7 +67,7 @@ function yegCekmece(id) {
     else { const n = { id: 'u' + Date.now(), ...v, pilot: false, temsili: false, urun: '' }; S.yegler.push(n); yonetimOlay('yeg', `<b>${esc(v.ad)}</b> eklendi`); }
     kaydet(); haritalariGuncelle(); cekmeceKapat(); toast('✓ Kaydedildi'); if (yonModul === 'yegler') ytCiz();
   };
-  const sil = $('#yfSil'); if (sil) sil.onclick = () => { if (!confirm(`${y.ad} silinsin mi?`)) return; S.yegler = S.yegler.filter(x => x.id !== id); Object.keys(S.stant).forEach(k => { if (S.stant[k] === id) delete S.stant[k]; }); kaydet(); haritalariGuncelle(); cekmeceKapat(); ytCiz(); yonetimOlay('yeg', `<b>${esc(y.ad)}</b> silindi`); };
+  const sil = $('#yfSil'); if (sil) sil.onclick = () => { if (!confirm(`${y.ad} silinsin mi?`)) return; yegKaldir([id]); kaydet(); haritalariGuncelle(); cekmeceKapat(); ytCiz(); yonetimOlay('yeg', `<b>${esc(y.ad)}</b> silindi`); };
 }
 function csvModal() {
   const m = modal({ baslik: 'CSV ile YEG listesi yükle', govde: `
@@ -82,10 +82,20 @@ function csvModal() {
   $('#csvDos', m.el).onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('#csvMetin', m.el).value = r.result; on(); }; r.readAsText(f, 'utf-8'); };
   $('#csvYukle', m.el).onclick = () => {
     const l = csvAyristir($('#csvMetin', m.el).value).filter(r => r.ad && ilKonum(r.il)); if (!l.length) { toast('Geçerli satır bulunamadı'); return; }
-    const yeni = l.map((r, i) => { const k = ilKonum(r.il), lat = parseFloat(String(r.enlem || r.lat || '').replace(',', '.')), lon = parseFloat(String(r.boylam || r.lon || '').replace(',', '.')); const ai = ASAMA.findIndex(a => a.toLocaleLowerCase('tr') === String(r.asama || '').toLocaleLowerCase('tr'));
-      return { id: 'c' + Date.now().toString(36) + i, ad: r.ad, il: TRV.iller.find(x => x[0].toLocaleLowerCase('tr') === r.il.toLocaleLowerCase('tr'))[0], ilce: r.ilce || '', bolge: ilBolge(r.il), lat: isFinite(lat) ? lat : k[1] + (Math.random() - .5) * .3, lon: isFinite(lon) ? lon : k[0] + (Math.random() - .5) * .4, asama: ai >= 0 ? ai : (+r.asama || 0), pilot: false, temsili: false, urun: '' }; });
-    if ($('#csvDegis', m.el).checked) { const sil = new Set(S.yegler.filter(y => y.temsili).map(y => y.id)); S.yegler = S.yegler.filter(y => !y.temsili); Object.keys(S.stant).forEach(k => { if (sil.has(S.stant[k])) delete S.stant[k]; }); }
-    S.yegler.push(...yeni); kaydet(); haritalariGuncelle(); m.kapat(); SAYFA.yonetim.ciz('yegler');
-    yonetimOlay('yeg', `CSV'den <b>${yeni.length}</b> YEG içe aktarıldı`); toast(`✓ ${yeni.length} YEG içe aktarıldı · harita güncellendi`);
+    if ($('#csvDegis', m.el).checked) yegKaldir(S.yegler.filter(y => y.temsili).map(y => y.id));
+    const say = { yeni: 0, gunc: 0, pilot: 0 };
+    l.forEach((r, i) => {
+      if (pilotBul(r.il, r.ilce, r.ad)) { say.pilot++; return; } // pilot ilçe zaten kayıtlı
+      const il = TRV.iller.find(x => kucuk(x[0]) === kucuk(r.il))[0], ilce = r.ilce || '', k = ilKonum(il);
+      const lat = parseFloat(String(r.enlem || r.lat || '').replace(',', '.')), lon = parseFloat(String(r.boylam || r.lon || '').replace(',', '.')), ai = ASAMA.findIndex(a => kucuk(a) === kucuk(r.asama));
+      const konum = isFinite(lat) && isFinite(lon) ? { lat, lon } : null, asama = ai >= 0 ? ai : (+r.asama || 0);
+      const v = S.yegler.find(y => !y.pilot && !y.temsili && kucuk(y.ad) === kucuk(r.ad) && y.il === il && kucuk(y.ilce) === kucuk(ilce));
+      if (v) { Object.assign(v, konum, r.asama ? { asama } : null); say.gunc++; return; } // aynı liste yeniden yüklendi
+      S.yegler.push({ id: 'c' + Date.now().toString(36) + i, ad: r.ad, il, ilce, bolge: ilBolge(il), ...(konum || { lat: k[1] + (Math.random() - .5) * .3, lon: k[0] + (Math.random() - .5) * .4 }), asama, pilot: false, temsili: false, urun: '' }); say.yeni++;
+    });
+    const yer = bosYerlestir();
+    kaydet(); haritalariGuncelle(); m.kapat(); SAYFA.yonetim.ciz('yegler');
+    yonetimOlay('yeg', `CSV'den <b>${say.yeni}</b> YEG içe aktarıldı, <b>${yer.yerlesen}</b> stant yerleştirildi`);
+    toast(['✓ ' + say.yeni + ' YEG eklendi', say.gunc && say.gunc + ' kayıt güncellendi', say.pilot && say.pilot + ' pilot zaten kayıtlı', yer.yerlesen + ' stant yerleşti', yer.farkli && yer.farkli + ' tanesi farklı bölgede', yer.acikta && yer.acikta + ' YEG için stant kalmadı'].filter(Boolean).join(' · '));
   };
 }

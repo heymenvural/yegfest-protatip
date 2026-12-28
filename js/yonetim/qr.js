@@ -16,9 +16,9 @@ YON.qr = {
     </div>`;
   },
   sonra() {
-    const on = () => { const y = yeg($('#qrY').value); $('#qrOn').innerHTML = `${qrSVG(SITE + '/ilce/' + y.id)}<b>${esc(y.ad)}</b><span>${esc(y.il)} · ${yegStant(y.id) || 'stant yok'}</span>`; };
+    const on = () => { const y = yeg($('#qrY').value); $('#qrOn').innerHTML = `${qrSVG(ilceUrl(yegAdres(y)))}<b>${esc(y.ad)}</b><span>${esc(y.il)} · ${yegStant(y.id) || 'stant yok'}</span>`; };
     $('#qrY').onchange = on; on();
-    $('#qrTek').onclick = () => { const y = yeg($('#qrY').value); qrYazdir([{ ad: y.ad, alt: `${y.il} · ${y.bolge} · Stant ${yegStant(y.id) || '—'}`, svg: qrSVG(SITE + '/ilce/' + y.id), renk: BOLGE_RENK[y.bolge] }]); };
+    $('#qrTek').onclick = () => { const y = yeg($('#qrY').value); qrYazdir([{ ad: y.ad, alt: `${y.il} · ${y.bolge} · Stant ${yegStant(y.id) || '—'}`, svg: qrSVG(ilceUrl(yegAdres(y))), renk: BOLGE_RENK[y.bolge] }]); };
     $('#qrYazdir').onclick = () => qrYazdir(ORDER.map(k => ({ ad: D[k].name, alt: `${D[k].il} · ${D[k].bolge} · ${D[k].tl}`, svg: qr(k), renk: D[k].c })));
     // ısı haritası
     const r = tohum(9), saat = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];

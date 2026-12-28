@@ -36,7 +36,12 @@ if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
 /* başlangıç */
 (function () {
-  const m = location.pathname.match(/^\/ilce\/([a-z0-9]+)/);
-  if (m && D[m[1]]) { document.body.classList.add('direct'); openFull(m[1]); drawHud(); return; }
+  const m = location.pathname.match(/^\/ilce\/([^/]+)/);
+  if (m) {
+    const a = m[1].toLowerCase(), pilot = ORDER.includes(a), b = pilot ? null : adresCoz(a), k = pilot ? a : b?.pilot;
+    document.body.classList.add('direct');
+    if (k) { openFull(k); qrDamga(k); } else { openYakinda(b); drawHud(); }
+    return;
+  }
   rota();
 })();

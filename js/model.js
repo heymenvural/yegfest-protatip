@@ -80,6 +80,21 @@ function varsayilanYerlesim() {
   return m;
 }
 if (!S.stant) S.stant = varsayilanYerlesim();
+/* Stantsız YEG'leri boş stantlara yerleştirir: önce kendi bölgesi, yer kalmadıysa herhangi bir boş stant */
+function bosYerlestir() {
+  const dolu = new Set(Object.values(S.stant)), bekleyen = S.yegler.filter(y => !y.pilot && !dolu.has(y.id));
+  let farkli = 0;
+  const kalan = bekleyen.filter(y => { const s = PLAN.slotlar.find(x => x.bolge === y.bolge && !S.stant[x.id]); if (s) S.stant[s.id] = y.id; return !s; });
+  const acikta = kalan.filter(y => { const s = PLAN.slotlar.find(x => !S.stant[x.id]); if (s) { S.stant[s.id] = y.id; farkli++; } return !s; });
+  return { yerlesen: bekleyen.length - acikta.length, farkli, acikta: acikta.length };
+}
+/* YEG kayıtlarını, bağlı stant ve içerikleriyle birlikte kaldırır */
+function yegKaldir(idler) {
+  const sil = new Set(idler);
+  S.yegler = S.yegler.filter(y => !sil.has(y.id));
+  Object.keys(S.stant).forEach(k => { if (sil.has(S.stant[k])) delete S.stant[k]; });
+  S.icerik = S.icerik.filter(c => !sil.has(c.yeg));
+}
 const stantYeg = slotId => S.stant[slotId] ? yeg(S.stant[slotId]) : null;
 const yegStant = id => { const p = PLAN.pilot.find(x => x.k === id); if (p) return p.id; return Object.keys(S.stant).find(k => S.stant[k] === id) || null; };
 
@@ -130,3 +145,15 @@ function qrSVG(metin, renk = '#14263F') {
 }
 const SITE = location.origin.startsWith('http') ? location.origin : 'https://yegfest-prototip.vercel.app';
 const ilceUrl = k => SITE + '/ilce/' + k;
+
+/* İlçe sayfası adresi: pilotlarda "buharkent", diğerlerinde "izmir-odemis".
+   Adres yalnızca il ve ilçeden üretilir; böylece başka bir telefonda da çözülebilir. */
+const kucuk = s => String(s ?? '').trim().toLocaleLowerCase('tr');
+const adres = s => kucuk(s).replace(/[çğıöşüâîû]/g, h => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }[h])).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const yegAdres = y => y.pilot || y.temsili ? y.id : adres(y.il + ' ' + (y.ilce || y.ad));
+const pilotBul = (il, ilce, ad) => ORDER.find(k => kucuk(D[k].il) === kucuk(il) && (ilce ? kucuk(ilce) === kucuk(D[k].name) : kucuk(ad).split(/\s+/)[0] === kucuk(D[k].name)));
+function adresCoz(a) {
+  for (const il in ILCELER) for (const ilce of ILCELER[il]) if (adres(il + ' ' + ilce) === a) return { ad: ilce, il, pilot: pilotBul(il, ilce, '') };
+  const y = S.yegler.find(x => yegAdres(x) === a);
+  return y ? { ad: y.ad, il: y.il } : null;
+}

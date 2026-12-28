@@ -74,6 +74,23 @@ function celebrate(){$('#done').classList.add('on');const cs=['#C9A227','#2E78C7
   for(let i=0;i<90;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDuration=(2+Math.random()*2.5)+'s';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}}
 $('#doneOk').onclick=()=>$('#done').classList.remove('on');
 
+/* ---------- yayında olmayan ilçe ---------- */
+function openYakinda(b){const f=$('#ilceFull');f.innerHTML=`<div class="ip full yakinda">
+  <div class="ih"><div class="loc">${b?esc(b.il)+' · ':''}YEGFEST</div><h1>${b?esc(b.ad):'Bu sayfa'}</h1><div class="tl">Hikâyesi yakında burada</div></div>
+  <section class="isec"><div class="k">Hazırlanıyor</div><h2>Bu ilçenin sayfası <em>henüz yayında değil</em></h2>
+    <p>Ürünleri, üreticileri ve yöresel sofrası hazırlanıyor. Yayına girdiğinde aynı QR kod bu ilçenin sayfasını açacak.</p></section>
+  <section class="isec"><div class="k">Bu arada</div><h2>Yayındaki ilçeleri keşfedin</h2>
+    <div class="prods">${ORDER.map(k=>`<a class="prd" href="/#ilce-${k}"><div class="pe">${D[k].emoji}</div><div><b>${D[k].name}</b><span>${D[k].il} · ${D[k].tl}</span></div></a>`).join('')}</div>
+    <a class="btn gold" href="/#harita" style="margin-top:20px">Genel haritayı aç</a></section>
+  <div class="ifoot"><b>Prototip.</b> YEGFEST dijital tanıtım platformu önerisi için hazırlanmış örnek sayfadır; resmî bir site değildir.<br>Hazırlayan: Harun Eymen Vural</div></div>`;
+  goster('ilce')}
+
+/* ---------- gerçek QR ile gelen ziyaretçi ---------- */
+function qrDamga(k){const ilk=!stamps.has(k);if(ilk){stamps.add(k);myScans++;save();yonetimOlay?.('qr',D[k].name+' standında QR okutuldu (sizin)')}
+  drawHud(ilk?k:null);if(!ilk)return;
+  toast(`✓ ${D[k].name} damgası pasaportunuza eklendi · ${stamps.size}/${ORDER.length}`);
+  if(stamps.size===ORDER.length)setTimeout(celebrate,900)}
+
 /* ---------- full ilçe ---------- */
 function openFull(k){const f=$('#ilceFull');f.innerHTML='';f.appendChild(renderIlce(k,'full'));goster('ilce');
   if(!document.body.classList.contains('direct'))history.replaceState(null,'','#ilce-'+k)}
