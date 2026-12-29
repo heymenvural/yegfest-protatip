@@ -1,7 +1,7 @@
 /* =====================================================================
    FESTİVAL SALONU — ziyaretçi arayüzü (3D)
 ===================================================================== */
-let slCur = -1, slYakin = false;
+let slCur = -1, slYakin = false, slAcildi = false;
 SAYFA.salon = {
   ciz() {
     const kap = $('#salon3d');
@@ -11,6 +11,8 @@ SAYFA.salon = {
         <div class="sl-sol cam gizli" id="slSol"></div>
         <div class="minimap cam" id="miniHarita"><div class="bas"><span>Salon planı</span><span id="miniNot">tıklayarak gidin</span></div>${planSVG({ mini: true })}</div>
         <div class="sl-bolge cam" id="slBolge">${BOLGE.map(b => `<button class="chip" data-b="${b}"><i style="background:${BOLGE_RENK[b]}"></i>${b}</button>`).join('')}</div>
+        <div class="sl-yazi" id="slYazi" aria-live="polite"></div>
+        <button class="sl-aksam cam" id="slAksam" aria-pressed="false">🌙 <span>Akşam</span></button>
         <div class="sl-alt">
           <button class="nav-arrow" id="slOnce" title="Önceki pilot stant">←</button>
           <button class="btn ghost" id="slGenel">${ik('hedef', 16)} Genel bakış</button>
@@ -22,17 +24,19 @@ SAYFA.salon = {
       $('#slOnce').onclick = () => slGit(slCur <= 0 ? 2 : slCur - 1);
       $('#slSonra').onclick = () => slGit(slCur >= 2 ? 0 : slCur + 1);
       $('#slGenel').onclick = () => { slCur = -1; slYakin = false; FUAR?.genel(); slBilgi(); };
-      $('#slTur').onclick = () => { FUAR?.tur(); slBilgi(); toast('Sinematik tur başladı · durdurmak için salonu sürükleyin'); };
+      $('#slTur').onclick = () => { slCur = -1; slYakin = false; FUAR?.tur(); slBilgi(); };
+      $('#slAksam').onclick = e => { const a = kap.classList.toggle('aksam'), b = e.currentTarget; b.innerHTML = a ? '☀️ <span>Gündüz</span>' : '🌙 <span>Akşam</span>'; b.setAttribute('aria-pressed', a); FUAR?.aksamModu(a); };
       $('#slPilot').onclick = () => { slCur = -1; FUAR?.odakNokta(9.2, 8); slBilgi(); };
       $$('#slBolge [data-b]').forEach(b => b.onclick = () => { $$('#slBolge .chip').forEach(x => x.classList.toggle('on', x === b)); FUAR?.odakBolge(b.dataset.b); });
       $('#miniHarita svg').addEventListener('click', e => { const p = svgNokta(e); if (p) FUAR?.odakNokta(p.x, p.z); });
     } else { $('#miniHarita').innerHTML = `<div class="bas"><span>Salon planı</span><span>tıklayarak gidin</span></div>${planSVG({ mini: true })}`; $('#miniHarita svg').addEventListener('click', e => { const p = svgNokta(e); if (p) FUAR?.odakNokta(p.x, p.z); }); }
     fuarKur(kap, {
       zoom: true,
+      onTur: (bas, alt) => { const y = $('#slYazi'); if (!bas) { y.classList.remove('on'); return; } y.classList.remove('on'); setTimeout(() => { if (!FUAR?.turAcik) return; y.innerHTML = `<b>${esc(bas)}</b><span>${esc(alt || '')}</span>`; y.classList.add('on'); }, 450); },
       onPilot: k => { slCur = ORDER.indexOf(k); slYakin = false; slBilgi(); },
       onSlot: sl => slSlotBilgi(sl),
       onKamera: (p, t) => { const m = $('#miniKam'); if (m) { m.setAttribute('cx', t.x); m.setAttribute('cy', t.z); } const g = $('#miniGoz'); if (g) { g.setAttribute('x1', p.x); g.setAttribute('y1', p.z); g.setAttribute('x2', t.x); g.setAttribute('y2', t.z); } }
-    }).then(f => { if (f && !YUMUSAK) { slCur = -1; slYakin = false; f.genel(); slBilgi(); } });
+    }).then(f => { if (f && !YUMUSAK) { slCur = -1; slYakin = false; if (slAcildi) f.genel(); else { slAcildi = true; f.acilisBaslat(); } slBilgi(); } });
   }
 };
 function slGit(i) { slCur = i; slYakin = false; FUAR?.odakPilot(ORDER[i]); slBilgi(); }

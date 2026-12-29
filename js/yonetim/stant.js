@@ -28,7 +28,7 @@ YON.stant = {
       toast('✓ Stantlar bölgelere göre yerleştirildi');
     };
     $('#stBosalt').onclick = () => { if (!confirm('Tüm bölge stantları boşaltılsın mı?')) return; S.stant = {}; kaydet(); stCiz(); FUAR?.yerlesimGuncelle(); yonetimOlay('stant', 'Tüm bölge stantları boşaltıldı'); };
-    fuarKur($('#stUc'), { zoom: true, onSlot: sl => stSec(sl.id, false), onPilot: k => { stSecili = null; stCiz(); }, onKamera: null }).then(f => { if (f) stSecili ? f.odakSlot(stSecili) : f.genel(); });
+    fuarKur($('#stUc'), { zoom: true, onSlot: sl => stSec(sl.id, false), onPilot: k => { stSecili = null; stCiz(); }, onKamera: null, onTur: null }).then(f => { if (f) stSecili ? f.odakSlot(stSecili) : f.genel(); });
   }
 };
 function stCiz() {
